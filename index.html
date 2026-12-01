@@ -4,41 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Xây Kênh – Tương tác chéo</title>
-  <meta name="description" content="Nơi anh em xây kênh vào follow, like, comment chéo cho nhau." />
+  <meta name="description" content="Ghé kênh nhau follow, like, xem video. Cùng nhau lên kênh!" />
   <meta property="og:title" content="Xây Kênh – Tương tác chéo" />
-  <meta property="og:description" content="Thêm kênh của bạn, ghé kênh người khác. Follow – like – comment qua lại." />
+  <meta property="og:description" content="Ghé kênh nhau follow, like, xem video. Cùng nhau lên kênh!" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg-glow"></div>
-
-  <header class="hero">
-    <span class="pill">🔥 Cộng đồng xây kênh</span>
-    <h1>Tương tác chéo<br /><span class="grad">cùng nhau lên kênh</span></h1>
-    <p>Thêm kênh của bạn, ghé kênh người khác. Follow, like, comment qua lại để cả nhà cùng tăng tương tác.</p>
-    <div class="hero-actions">
-      <button id="addBtn" class="btn primary big">＋ Thêm kênh của bạn</button>
-    </div>
-    <div class="stats">
-      <div><b id="statTotal">0</b><span>kênh</span></div>
-      <div><b id="statVisited">0</b><span>bạn đã ghé</span></div>
-      <div><b id="statLeft">0</b><span>còn lại</span></div>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <h1>🤝 Xây Kênh</h1>
+        <p>Ghé kênh nhau follow, like, xem video. Ai ghé mình thì mình ghé lại nha 💙</p>
+      </div>
+      <button id="addBtn" class="btn primary">＋ Thêm kênh của bạn</button>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="rules">
-      <b>📌 Luật chơi:</b> Được tương tác thì trả lại · Comment thật, không spam · Kênh bỏ hoạt động sẽ bị gỡ.
-    </div>
-
     <div class="toolbar">
       <div class="search">
         <span>🔍</span>
-        <input id="search" type="search" placeholder="Tìm kênh (gõ không dấu cũng được)..." autocomplete="off" />
+        <input id="search" type="search" placeholder="Tìm kênh..." autocomplete="off" />
       </div>
-      <label class="toggle"><input id="hideVisited" type="checkbox" /><span></span> Ẩn kênh đã ghé</label>
+      <label class="toggle"><input id="hideVisited" type="checkbox" /><span></span>Ẩn kênh đã ghé</label>
     </div>
-    <div id="chips" class="chips"></div>
+    <div class="subbar">
+      <div id="chips" class="chips"></div>
+      <div class="count"><b id="statTotal">0</b> kênh · đã ghé <b id="statVisited">0</b> · còn <b id="statLeft">0</b></div>
+    </div>
 
     <div id="list" class="list"></div>
   </main>
@@ -47,26 +40,23 @@
 
   <!-- Form thêm kênh -->
   <div id="modal" class="modal" hidden>
-    <form id="addForm" class="sheet">
-      <button type="button" class="close" data-close>✕</button>
+    <form id="addForm" class="sheet" novalidate>
+      <button type="button" class="close" data-close aria-label="Đóng">✕</button>
       <h2>Thêm kênh của bạn</h2>
-      <label>Tên kênh *
-        <input name="name" required maxlength="80" placeholder="VD: Nhật ký Trade crypto" />
+      <p class="hint">Điền tên và link kênh rồi bấm <b>Gửi</b> là xong. Kênh sẽ hiện cho mọi người cùng ghé.</p>
+      <label>Tên kênh
+        <input name="name" maxlength="80" placeholder="VD: Nhật ký Trade crypto" />
       </label>
-      <label>Link kênh *
-        <input name="url" type="url" required placeholder="https://www.facebook.com/..." />
+      <label>Link kênh
+        <input name="url" type="url" inputmode="url" placeholder="Dán link Facebook / TikTok / YouTube..." />
       </label>
-      <label>Nền tảng
-        <select name="platform">
-          <option>Facebook</option><option>TikTok</option><option>YouTube</option>
-          <option>Instagram</option><option>Threads</option><option>Khác</option>
-        </select>
+      <label>Nhắn mọi người <span class="opt">(không bắt buộc)</span>
+        <input name="note" maxlength="150" placeholder="VD: Follow, like, xem video giúp mình nha, mình ghé lại liền!" />
       </label>
-      <label>Lời nhắn
-        <input name="note" maxlength="150" placeholder="VD: Follow chéo, mình trả đủ!" />
-      </label>
+      <input type="hidden" name="platform" value="" />
       <p id="formMsg" class="form-msg"></p>
-      <button class="btn primary big full" type="submit">Thêm kênh</button>
+      <button class="btn primary big full" type="submit">Gửi</button>
+      <p id="formFoot" class="hint small"></p>
     </form>
   </div>
 

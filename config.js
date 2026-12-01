@@ -13,4 +13,5 @@ window.XAYKENH_CONFIG = {
 
   // Trang của admin (dùng khi chưa cấu hình Form).
   ADMIN_URL: "https://www.facebook.com/nhat.ky.trade.crypto",
+  MESSENGER_URL: "https://m.me/nhat.ky.trade.crypto",
 };

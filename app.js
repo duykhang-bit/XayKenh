@@ -184,7 +184,7 @@
       card.appendChild(info);
 
       const actions = el("div", "actions");
-      const go = el("a", "btn primary", "Ghé kênh →");
+      const go = el("a", "btn primary", "Ghé →");
       go.href = c.url;
       go.target = "_blank";
       go.rel = "noopener noreferrer";
@@ -211,31 +211,36 @@
   const openModal = () => { modal.hidden = false; $("formMsg").textContent = ""; form.name.focus(); };
   const closeModal = () => { modal.hidden = true; };
 
-  $("addBtn").onclick = () => {
-    if (formEnabled) return openModal();
-    window.open(cfg.ADMIN_URL, "_blank", "noopener");
-    toast("Nhắn admin link kênh để được thêm nhé!");
-  };
+  $("addBtn").onclick = openModal;
+  $("formFoot").textContent = formEnabled ? "" :
+    "Bấm Gửi sẽ mở Messenger của admin, nội dung đã được copy sẵn, bạn chỉ cần dán và gửi.";
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.hasAttribute("data-close")) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  form.url.addEventListener("change", () => {
-    const u = safeUrl(form.url.value);
-    if (u) form.platform.value = guessPlatform(u);
-  });
 
   form.onsubmit = async (e) => {
     e.preventDefault();
     const data = {
       name: form.name.value.trim(),
       url: safeUrl(form.url.value),
-      platform: form.platform.value,
+      platform: "",
       note: form.note.value.trim(),
     };
     const msg = $("formMsg");
     if (!data.name) return (msg.textContent = "Nhập tên kênh nhé.");
-    if (!data.url) return (msg.textContent = "Link phải bắt đầu bằng https://");
+    if (!data.url) return (msg.textContent = "Link chưa đúng, copy link kênh dán vào nhé (bắt đầu bằng https://).");
+    data.platform = guessPlatform(data.url);
     if (channels.some((c) => c.url === data.url)) return (msg.textContent = "Kênh này có trong danh sách rồi.");
+
+    if (!formEnabled) {
+      const text = `Thêm kênh giúp mình nha!\nTên kênh: ${data.name}\nLink: ${data.url}` + (data.note ? `\nNhắn: ${data.note}` : "");
+      // Không await để trình duyệt điện thoại không chặn mở Messenger
+      try { navigator.clipboard.writeText(text).catch(() => {}); } catch {}
+      window.open(cfg.MESSENGER_URL || cfg.ADMIN_URL, "_blank", "noopener");
+      form.reset();
+      closeModal();
+      return toast("Đã copy! Dán vào tin nhắn gửi admin là xong 👍");
+    }
 
     const btn = form.querySelector("[type=submit]");
     btn.disabled = true;
@@ -260,7 +265,7 @@
       msg.textContent = "Gửi không được, thử lại sau nhé.";
     } finally {
       btn.disabled = false;
-      btn.textContent = "Thêm kênh";
+      btn.textContent = "Gửi";
     }
   };
 
