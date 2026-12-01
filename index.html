@@ -5,34 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Xây Kênh – Tương tác chéo</title>
   <meta name="description" content="Nơi anh em xây kênh vào follow, like, comment chéo cho nhau." />
+  <meta property="og:title" content="Xây Kênh – Tương tác chéo" />
+  <meta property="og:description" content="Thêm kênh của bạn, ghé kênh người khác. Follow – like – comment qua lại." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>🤝 Xây Kênh – Tương tác chéo</h1>
-    <p>Vào kênh nhau follow, like, comment. Ghé xong bấm <b>"Đã ghé"</b> để nhớ mình đã tương tác kênh nào.</p>
-    <a id="registerBtn" class="btn primary" target="_blank" rel="noopener">+ Đăng ký kênh của bạn</a>
+  <div class="bg-glow"></div>
+
+  <header class="hero">
+    <span class="pill">🔥 Cộng đồng xây kênh</span>
+    <h1>Tương tác chéo<br /><span class="grad">cùng nhau lên kênh</span></h1>
+    <p>Thêm kênh của bạn, ghé kênh người khác. Follow, like, comment qua lại để cả nhà cùng tăng tương tác.</p>
+    <div class="hero-actions">
+      <button id="addBtn" class="btn primary big">＋ Thêm kênh của bạn</button>
+    </div>
+    <div class="stats">
+      <div><b id="statTotal">0</b><span>kênh</span></div>
+      <div><b id="statVisited">0</b><span>bạn đã ghé</span></div>
+      <div><b id="statLeft">0</b><span>còn lại</span></div>
+    </div>
   </header>
 
-  <section class="rules">
-    <b>Luật chơi:</b> Ai được tương tác thì trả lại. Comment thật, không spam. Kênh không còn hoạt động sẽ bị gỡ.
-  </section>
+  <main class="wrap">
+    <div class="rules">
+      <b>📌 Luật chơi:</b> Được tương tác thì trả lại · Comment thật, không spam · Kênh bỏ hoạt động sẽ bị gỡ.
+    </div>
 
-  <section class="toolbar">
-    <input id="search" type="search" placeholder="Tìm tên kênh..." />
-    <select id="platform">
-      <option value="">Tất cả nền tảng</option>
-    </select>
-    <label class="check"><input id="hideVisited" type="checkbox" /> Ẩn kênh đã ghé</label>
-  </section>
+    <div class="toolbar">
+      <div class="search">
+        <span>🔍</span>
+        <input id="search" type="search" placeholder="Tìm kênh (gõ không dấu cũng được)..." autocomplete="off" />
+      </div>
+      <label class="toggle"><input id="hideVisited" type="checkbox" /><span></span> Ẩn kênh đã ghé</label>
+    </div>
+    <div id="chips" class="chips"></div>
 
-  <p id="stats" class="stats"></p>
-  <main id="list" class="list"></main>
+    <div id="list" class="list"></div>
+  </main>
 
-  <footer>
-    Danh sách lưu trên GitHub Pages ·
-    <a href="https://github.com/duykhang-bit/XayKenh" target="_blank" rel="noopener">Mã nguồn</a>
-  </footer>
+  <footer>Làm với ❤️ cho anh em xây kênh</footer>
+
+  <!-- Form thêm kênh -->
+  <div id="modal" class="modal" hidden>
+    <form id="addForm" class="sheet">
+      <button type="button" class="close" data-close>✕</button>
+      <h2>Thêm kênh của bạn</h2>
+      <label>Tên kênh *
+        <input name="name" required maxlength="80" placeholder="VD: Nhật ký Trade crypto" />
+      </label>
+      <label>Link kênh *
+        <input name="url" type="url" required placeholder="https://www.facebook.com/..." />
+      </label>
+      <label>Nền tảng
+        <select name="platform">
+          <option>Facebook</option><option>TikTok</option><option>YouTube</option>
+          <option>Instagram</option><option>Threads</option><option>Khác</option>
+        </select>
+      </label>
+      <label>Lời nhắn
+        <input name="note" maxlength="150" placeholder="VD: Follow chéo, mình trả đủ!" />
+      </label>
+      <p id="formMsg" class="form-msg"></p>
+      <button class="btn primary big full" type="submit">Thêm kênh</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

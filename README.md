@@ -18,17 +18,16 @@ Có 2 cách, dùng một hoặc cả hai.
 { "name": "Tên kênh", "url": "https://...", "platform": "Facebook", "note": "Mô tả ngắn", "date": "2025-12-01" }
 ```
 
-### Cách 2: Google Form (mọi người tự đăng ký, không cần GitHub)
+### Cách 2: Mọi người tự thêm ngay trên web
 
-1. Tạo Google Form với các câu hỏi: **Tên kênh**, **Link kênh**, **Nền tảng** (Facebook/TikTok/YouTube...), **Ghi chú**.
-2. Trong Form > tab **Câu trả lời** > **Liên kết với Trang tính**.
-3. Trong Sheet: **Tệp > Chia sẻ > Công bố lên web** > chọn sheet câu trả lời > định dạng **CSV** > Công bố. Copy link.
-4. Mở `config.js`, điền:
-   - `FORM_URL`: link Form (nút Gửi > biểu tượng link).
-   - `SHEET_CSV_URL`: link CSV vừa copy.
-5. Commit và push. Người đăng ký xong sẽ hiện trên web sau vài phút (Google cache CSV khoảng 5 phút).
+Dữ liệu gửi vào Google Form của admin (chỉ thêm được, không ai xóa được kênh người khác).
 
-Kênh có link trùng sẽ chỉ hiện một lần. Muốn gỡ kênh nào thì xóa dòng đó trong Sheet.
+1. Tạo Google Form với 4 câu hỏi dạng trả lời ngắn: **Tên kênh**, **Link kênh**, **Nền tảng**, **Ghi chú**.
+2. Form > tab **Câu trả lời** > **Liên kết với Trang tính**.
+3. Sheet > **Tệp > Chia sẻ > Công bố lên web** > chọn sheet câu trả lời > **CSV** > Công bố.
+4. Điền vào `config.js`: `FORM_ACTION` (link form đổi `viewform` thành `formResponse`), mã `entry.xxx` của từng câu, và `SHEET_CSV_URL`.
+
+Muốn gỡ kênh thì admin xóa dòng trong Sheet.
 
 ## Chạy thử trên máy
 
