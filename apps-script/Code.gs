@@ -6,7 +6,7 @@
  * Sheet "Channels": id | time | name | url | platform | note | status
  * status: pending (chờ duyệt) | approved (đã duyệt) | rejected (từ chối)
  */
-const ADMIN_KEY = "DOI_MAT_KHAU_O_DAY"; // 👈 SỬA DÒNG NÀY thành mật khẩu của bạn
+const ADMIN_KEY = "xaykenh123"; // 👈 SỬA DÒNG NÀY thành mật khẩu của bạn
 
 const SHEET = "Channels";
 const HEAD = ["id", "time", "name", "url", "platform", "note", "status"];
