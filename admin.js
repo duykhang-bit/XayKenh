@@ -92,7 +92,7 @@
 
   async function enter(key) {
     $("loginMsg").textContent = "";
-    if (!cfg.API_URL) { $("loginMsg").textContent = "Chưa cấu hình API_URL trong config.js"; return; }
+    if (!cfg.API_URL) { $("loginMsg").textContent = "Trang duyệt chưa được nối với Google Sheet. Làm theo hướng dẫn rồi gửi link /exec cho người cài web."; return; }
     try {
       const out = await load(key);
       if (!out.ok) throw new Error(out.error);

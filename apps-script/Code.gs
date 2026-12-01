@@ -1,10 +1,13 @@
 /**
  * Backend cho web Xây Kênh. Dán file này vào Google Apps Script của 1 Google Sheet.
- * Mật khẩu admin KHÔNG để trong code: đặt ở Project Settings > Script properties > ADMIN_KEY.
+ * Sau khi dán vào Apps Script, sửa dòng ADMIN_KEY bên dưới thành mật khẩu của bạn.
+ * (Chỉ sửa trong Apps Script, đừng sửa trên GitHub vì repo ai cũng xem được.)
  *
  * Sheet "Channels": id | time | name | url | platform | note | status
  * status: pending (chờ duyệt) | approved (đã duyệt) | rejected (từ chối)
  */
+const ADMIN_KEY = "DOI_MAT_KHAU_O_DAY"; // 👈 SỬA DÒNG NÀY thành mật khẩu của bạn
+
 const SHEET = "Channels";
 const HEAD = ["id", "time", "name", "url", "platform", "note", "status"];
 const MAX_PENDING = 300; // chống spam: quá số này thì tạm ngưng nhận
@@ -34,8 +37,9 @@ function json_(obj) {
 }
 
 function isAdmin_(key) {
-  const real = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
-  return Boolean(real) && key === real;
+  const real = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY") || ADMIN_KEY;
+  // Chưa đổi mật khẩu mặc định thì khóa luôn, tránh người khác đoán được
+  return Boolean(real) && real !== "DOI_MAT_KHAU_O_DAY" && key === real;
 }
 
 function cleanUrl_(u) {
