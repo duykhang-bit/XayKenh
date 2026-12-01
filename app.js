@@ -1,9 +1,9 @@
 (function () {
   const cfg = window.XAYKENH_CONFIG || {};
   const VISITED_KEY = "xaykenh_visited";
-  const MINE_KEY = "xaykenh_mine"; // kênh mình vừa thêm, hiện ngay trong lúc chờ Google Sheet cập nhật
+  const MINE_KEY = "xaykenh_mine"; // kênh mình đã gửi, hiện "Chờ duyệt" cho riêng người gửi
   const $ = (id) => document.getElementById(id);
-  const formEnabled = Boolean(cfg.FORM_ACTION && cfg.ENTRY && cfg.ENTRY.name && cfg.ENTRY.url);
+  const apiEnabled = Boolean(cfg.API_URL);
 
   const PLATFORMS = {
     Facebook: { color: "linear-gradient(135deg,#1877f2,#3b82f6)", icon: "f" },
@@ -40,39 +40,6 @@
     return "Khác";
   }
 
-  function parseCSV(text) {
-    const rows = [];
-    let row = [], cell = "", q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) {
-        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (c === '"') q = false;
-        else cell += c;
-      } else if (c === '"') q = true;
-      else if (c === ",") { row.push(cell); cell = ""; }
-      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-      else if (c !== "\r") cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows;
-  }
-
-  function rowsToChannels(rows) {
-    if (rows.length < 2) return [];
-    const head = rows[0].map(norm);
-    const find = (...keys) => head.findIndex((h) => keys.some((k) => h.includes(k)));
-    const iName = find("ten");
-    const iUrl = find("link", "url");
-    const iPlat = find("nen tang", "platform");
-    const iNote = find("ghi chu", "loi nhan", "note");
-    return rows.slice(1).map((r) => ({
-      name: r[iName], url: r[iUrl],
-      platform: iPlat >= 0 ? r[iPlat] : "",
-      note: iNote >= 0 ? r[iNote] : "",
-    }));
-  }
-
   function clean(list) {
     const seen = new Set();
     const out = [];
@@ -94,22 +61,24 @@
   }
 
   async function fetchAll() {
-    const base = [], sheet = [];
+    const base = [], approved = [];
     try {
       const res = await fetch("channels.json", { cache: "no-store" });
       if (res.ok) base.push(...(await res.json()));
     } catch (e) { console.warn("channels.json:", e); }
-    if (cfg.SHEET_CSV_URL) {
+    if (apiEnabled) {
       try {
-        const res = await fetch(cfg.SHEET_CSV_URL, { cache: "no-store" });
-        if (res.ok) sheet.push(...rowsToChannels(parseCSV(await res.text())).reverse());
-      } catch (e) { console.warn("Google Sheet:", e); }
+        const res = await fetch(cfg.API_URL);
+        const data = await res.json();
+        if (data.ok) approved.push(...data.items);
+      } catch (e) { console.warn("API:", e); }
     }
-    // Kênh mình thêm mà Sheet chưa có thì vẫn hiện (đánh dấu đang duyệt)
-    const known = new Set([...base, ...sheet].map((c) => safeUrl(c.url)));
-    const mine = load(MINE_KEY).filter((c) => !known.has(safeUrl(c.url)));
+    // Kênh mình gửi mà chưa được duyệt thì chỉ mình thấy, gắn nhãn "Chờ duyệt" (tự bỏ sau 7 ngày)
+    const known = new Set([...base, ...approved].map((c) => safeUrl(c.url)));
+    const week = Date.now() - 7 * 864e5;
+    const mine = load(MINE_KEY).filter((c) => !known.has(safeUrl(c.url)) && (c.at || 0) > week);
     localStorage.setItem(MINE_KEY, JSON.stringify(mine));
-    channels = clean([...base, ...mine.map((c) => ({ ...c, pending: true })), ...sheet]);
+    channels = clean([...base, ...mine.map((c) => ({ ...c, pending: true })), ...approved]);
     renderChips();
     render();
   }
@@ -178,7 +147,7 @@
       badge.style.color = "#fff";
       meta.appendChild(badge);
       if (c.pinned) meta.appendChild(el("span", "badge admin", "⭐ Admin"));
-      if (c.pending) meta.appendChild(el("span", "badge admin", "⏳ Kênh của bạn"));
+      if (c.pending) meta.appendChild(el("span", "badge admin", "⏳ Chờ duyệt"));
       info.appendChild(meta);
       if (c.note) info.appendChild(el("div", "note", "💬 " + c.note));
       card.appendChild(info);
@@ -212,7 +181,7 @@
   const closeModal = () => { modal.hidden = true; };
 
   $("addBtn").onclick = openModal;
-  $("formFoot").textContent = formEnabled ? "" :
+  $("formFoot").textContent = apiEnabled ? "Admin duyệt xong là kênh hiện cho mọi người." :
     "Bấm Gửi sẽ mở Messenger của admin, nội dung đã được copy sẵn, bạn chỉ cần dán và gửi.";
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.hasAttribute("data-close")) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -232,7 +201,7 @@
     data.platform = guessPlatform(data.url);
     if (channels.some((c) => c.url === data.url)) return (msg.textContent = "Kênh này có trong danh sách rồi.");
 
-    if (!formEnabled) {
+    if (!apiEnabled) {
       const text = `Thêm kênh giúp mình nha!\nTên kênh: ${data.name}\nLink: ${data.url}` + (data.note ? `\nNhắn: ${data.note}` : "");
       // Không await để trình duyệt điện thoại không chặn mở Messenger
       try { navigator.clipboard.writeText(text).catch(() => {}); } catch {}
@@ -246,21 +215,23 @@
     btn.disabled = true;
     btn.textContent = "Đang gửi...";
     try {
-      const body = new URLSearchParams();
-      for (const k of ["name", "url", "platform", "note"]) {
-        if (cfg.ENTRY[k]) body.append(cfg.ENTRY[k], data[k]);
-      }
-      // Google Form không trả CORS, gửi no-cors là đủ để lưu câu trả lời
-      await fetch(cfg.FORM_ACTION, { method: "POST", mode: "no-cors", body });
+      // text/plain để trình duyệt không gửi preflight (Apps Script không hỗ trợ OPTIONS)
+      const res = await fetch(cfg.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "submit", ...data }),
+      });
+      const out = await res.json();
+      if (!out.ok) { msg.textContent = out.error || "Gửi không được, thử lại nhé."; return; }
       const mine = load(MINE_KEY);
-      mine.push(data);
+      mine.push({ ...data, at: Date.now() });
       localStorage.setItem(MINE_KEY, JSON.stringify(mine));
       channels = clean([...channels.filter((c) => c.pinned), { ...data, pending: true }, ...channels.filter((c) => !c.pinned)]);
       renderChips();
       render();
       form.reset();
       closeModal();
-      toast("🎉 Đã thêm kênh! Mọi người sẽ thấy sau vài phút.");
+      toast("✅ Đã gửi! Chờ admin duyệt xíu là kênh hiện cho mọi người nha.");
     } catch (err) {
       msg.textContent = "Gửi không được, thử lại sau nhé.";
     } finally {

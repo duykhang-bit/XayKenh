@@ -1,17 +1,10 @@
 // Cấu hình site. Chỉ cần sửa file này.
 window.XAYKENH_CONFIG = {
-  // Đăng ký kênh ngay trên web: dữ liệu được gửi ngầm vào Google Form của admin.
-  // FORM_ACTION có dạng: https://docs.google.com/forms/d/e/XXXX/formResponse
-  // ENTRY: mã "entry.xxxxx" của từng câu hỏi trong Form.
-  // Để trống FORM_ACTION thì nút đăng ký sẽ mở trang admin để nhắn tin.
-  FORM_ACTION: "",
-  ENTRY: { name: "", url: "", platform: "", note: "" },
+  // Link Web App của Google Apps Script (xem README). Dạng: https://script.google.com/macros/s/XXXX/exec
+  // Để trống "" thì nút Gửi sẽ copy nội dung và mở Messenger của admin.
+  API_URL: "",
 
-  // Link CSV của Google Sheet chứa câu trả lời Form
-  // (Sheet > Tệp > Chia sẻ > Công bố lên web > chọn sheet > CSV).
-  SHEET_CSV_URL: "",
-
-  // Trang của admin (dùng khi chưa cấu hình Form).
+  // Trang của admin (dùng khi chưa có API_URL).
   ADMIN_URL: "https://www.facebook.com/nhat.ky.trade.crypto",
   MESSENGER_URL: "https://m.me/nhat.ky.trade.crypto",
 };

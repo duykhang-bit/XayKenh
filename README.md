@@ -18,16 +18,19 @@ Có 2 cách, dùng một hoặc cả hai.
 { "name": "Tên kênh", "url": "https://...", "platform": "Facebook", "note": "Mô tả ngắn", "date": "2025-12-01" }
 ```
 
-### Cách 2: Mọi người tự thêm ngay trên web
+### Cách 2: Mọi người tự gửi, admin duyệt ở trang `admin.html`
 
-Dữ liệu gửi vào Google Form của admin (chỉ thêm được, không ai xóa được kênh người khác).
+Kênh gửi lên được lưu vào Google Sheet của admin với trạng thái "chờ duyệt". Người khác chỉ thêm được, không xóa hay sửa được kênh người khác.
 
-1. Tạo Google Form với 4 câu hỏi dạng trả lời ngắn: **Tên kênh**, **Link kênh**, **Nền tảng**, **Ghi chú**.
-2. Form > tab **Câu trả lời** > **Liên kết với Trang tính**.
-3. Sheet > **Tệp > Chia sẻ > Công bố lên web** > chọn sheet câu trả lời > **CSV** > Công bố.
-4. Điền vào `config.js`: `FORM_ACTION` (link form đổi `viewform` thành `formResponse`), mã `entry.xxx` của từng câu, và `SHEET_CSV_URL`.
+1. Tạo 1 Google Sheet mới (sheets.new).
+2. **Tiện ích mở rộng > Apps Script**. Xóa code mẫu, dán toàn bộ `apps-script/Code.gs`, bấm Lưu.
+3. **Cài đặt dự án (bánh răng) > Thuộc tính tập lệnh > Thêm**: tên `ADMIN_KEY`, giá trị là mật khẩu admin.
+4. **Triển khai > Tùy chọn triển khai mới > Ứng dụng web**: Thực thi với tư cách **Tôi**, Ai có quyền truy cập **Bất kỳ ai**. Cấp quyền khi Google hỏi.
+5. Copy link Web App (đuôi `/exec`) dán vào `API_URL` trong `config.js`, commit và push.
 
-Muốn gỡ kênh thì admin xóa dòng trong Sheet.
+Trang duyệt: `https://duykhang-bit.github.io/XayKenh/admin.html` (nhập mật khẩu ở bước 3).
+
+Sửa `Code.gs` xong phải **Triển khai > Quản lý > Chỉnh sửa > Phiên bản mới** thì mới có hiệu lực.
 
 ## Chạy thử trên máy
 
