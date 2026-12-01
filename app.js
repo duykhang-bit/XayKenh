@@ -79,6 +79,7 @@
     const mine = load(MINE_KEY).filter((c) => !known.has(safeUrl(c.url)) && (c.at || 0) > week);
     localStorage.setItem(MINE_KEY, JSON.stringify(mine));
     channels = clean([...base, ...mine.map((c) => ({ ...c, pending: true })), ...approved]);
+    channels.sort((a, b) => b.pinned - a.pinned); // kênh admin luôn ở đầu
     renderChips();
     render();
   }
@@ -202,7 +203,9 @@
     if (channels.some((c) => c.url === data.url)) return (msg.textContent = "Kênh này có trong danh sách rồi.");
 
     if (!apiEnabled) {
-      const text = `Thêm kênh giúp mình nha!\nTên kênh: ${data.name}\nLink: ${data.url}` + (data.note ? `\nNhắn: ${data.note}` : "");
+      // Dòng cuối là đoạn admin copy dán thẳng vào channels.json
+      const line = JSON.stringify({ name: data.name, url: data.url, platform: data.platform, note: data.note }) + ",";
+      const text = `Thêm kênh giúp mình nha!\nTên kênh: ${data.name}\nLink: ${data.url}` + (data.note ? `\nNhắn: ${data.note}` : "") + `\n\n${line}`;
       // Không await để trình duyệt điện thoại không chặn mở Messenger
       try { navigator.clipboard.writeText(text).catch(() => {}); } catch {}
       window.open(cfg.MESSENGER_URL || cfg.ADMIN_URL, "_blank", "noopener");
