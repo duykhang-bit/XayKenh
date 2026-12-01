@@ -1,7 +1,6 @@
 (function () {
   const cfg = window.XAYKENH_CONFIG || {};
   const VISITED_KEY = "xaykenh_visited";
-  const MINE_KEY = "xaykenh_mine"; // kênh mình đã gửi, hiện "Chờ duyệt" cho riêng người gửi
   const $ = (id) => document.getElementById(id);
   const apiEnabled = Boolean(cfg.API_URL);
 
@@ -54,7 +53,7 @@
         platform: PLATFORMS[p] ? p : guessPlatform(url),
         note: String(c.note || "").trim().slice(0, 150),
         pinned: Boolean(c.pinned),
-        pending: Boolean(c.pending),
+        mine: Boolean(c.mine),
       });
     }
     return out;
@@ -73,12 +72,7 @@
         if (data.ok) approved.push(...data.items);
       } catch (e) { console.warn("API:", e); }
     }
-    // Kênh mình gửi mà chưa được duyệt thì chỉ mình thấy, gắn nhãn "Chờ duyệt" (tự bỏ sau 7 ngày)
-    const known = new Set([...base, ...approved].map((c) => safeUrl(c.url)));
-    const week = Date.now() - 7 * 864e5;
-    const mine = load(MINE_KEY).filter((c) => !known.has(safeUrl(c.url)) && (c.at || 0) > week);
-    localStorage.setItem(MINE_KEY, JSON.stringify(mine));
-    channels = clean([...base, ...mine.map((c) => ({ ...c, pending: true })), ...approved]);
+    channels = clean([...base, ...approved]);
     channels.sort((a, b) => b.pinned - a.pinned); // kênh admin luôn ở đầu
     renderChips();
     render();
@@ -148,7 +142,7 @@
       badge.style.color = "#fff";
       meta.appendChild(badge);
       if (c.pinned) meta.appendChild(el("span", "badge admin", "⭐ Admin"));
-      if (c.pending) meta.appendChild(el("span", "badge admin", "⏳ Chờ duyệt"));
+      if (c.mine) meta.appendChild(el("span", "badge admin", "🆕 Kênh của bạn"));
       info.appendChild(meta);
       if (c.note) info.appendChild(el("div", "note", "💬 " + c.note));
       card.appendChild(info);
@@ -182,7 +176,7 @@
   const closeModal = () => { modal.hidden = true; };
 
   $("addBtn").onclick = openModal;
-  $("formFoot").textContent = apiEnabled ? "Admin duyệt xong là kênh hiện cho mọi người." :
+  $("formFoot").textContent = apiEnabled ? "Bấm Gửi là kênh hiện liền cho mọi người." :
     "Bấm Gửi sẽ mở Messenger của admin, nội dung đã được copy sẵn, bạn chỉ cần dán và gửi.";
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.hasAttribute("data-close")) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -226,15 +220,12 @@
       });
       const out = await res.json();
       if (!out.ok) { msg.textContent = out.error || "Gửi không được, thử lại nhé."; return; }
-      const mine = load(MINE_KEY);
-      mine.push({ ...data, at: Date.now() });
-      localStorage.setItem(MINE_KEY, JSON.stringify(mine));
-      channels = clean([...channels.filter((c) => c.pinned), { ...data, pending: true }, ...channels.filter((c) => !c.pinned)]);
+      channels = clean([...channels.filter((c) => c.pinned), { ...data, mine: true }, ...channels.filter((c) => !c.pinned)]);
       renderChips();
       render();
       form.reset();
       closeModal();
-      toast("✅ Đã gửi! Chờ admin duyệt xíu là kênh hiện cho mọi người nha.");
+      toast("🎉 Đã thêm kênh! Mọi người thấy liền nha.");
     } catch (err) {
       msg.textContent = "Gửi không được, thử lại sau nhé.";
     } finally {

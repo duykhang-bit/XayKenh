@@ -8,13 +8,18 @@ Chạy trên GitHub Pages: https://duykhang-bit.github.io/XayKenh/
 Repo > **Settings** > **Pages** > Source: `Deploy from a branch` > Branch: `main` / `(root)` > Save.
 Chờ khoảng 1 phút là có link.
 
-## Thêm kênh (admin duyệt)
+## Thêm kênh (tự động)
 
-1. Người ta bấm **Thêm kênh của bạn** trên web, điền tên + link, bấm **Gửi**. Web copy sẵn tin nhắn và mở Messenger của admin, họ dán vào gửi.
-2. Tin nhắn có 1 dòng cuối dạng `{"name":"...","url":"...",...},`.
-3. Admin muốn duyệt thì mở https://github.com/duykhang-bit/XayKenh/edit/main/channels.json, dán dòng đó **ngay dưới dấu `[` ở dòng đầu tiên**, bấm **Commit changes**. Khoảng 1 phút sau kênh hiện trên web.
+Người ta bấm **Thêm kênh của bạn**, điền tên + link, bấm **Gửi** là kênh hiện liền. Chỉ thêm được, không ai xóa được kênh người khác.
+Gỡ kênh: xóa dòng đó trong Google Sheet.
 
-Gỡ kênh: mở link trên, xóa đoạn `{ ... },` của kênh đó, Commit.
+Cài 1 lần:
+1. Mở https://sheets.new
+2. **Tiện ích mở rộng > Apps Script**, xóa code mẫu, dán `apps-script/Code.gs`, Lưu.
+3. **Triển khai > Tùy chọn triển khai mới > Ứng dụng web**, quyền truy cập **Bất kỳ ai** > Triển khai > Cho phép.
+4. Dán link `/exec` vào `API_URL` trong `config.js`.
+
+Kênh admin ghim đầu danh sách nằm trong `channels.json`.
 
 ## Chạy thử trên máy
 
